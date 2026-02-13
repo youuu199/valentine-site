@@ -1,0 +1,758 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        serif: ['Playfair Display', 'serif'],
+        sans: ['Inter', 'sans-serif'],
+      },
+    },
+  },
+}
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+
+<style>
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fadeUp 1s ease forwards;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(0.9); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translateY(-120vh) scale(1.2); opacity: 0; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 0.9; transform: scale(1); }
+}
+
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.heart {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #ff5a7a;
+  transform: rotate(45deg);
+  animation: floatUp var(--dur) linear forwards;
+  filter: drop-shadow(0 0 6px rgba(255, 90, 122, 0.6));
+}
+.heart::before,
+.heart::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #ff5a7a;
+  border-radius: 50%;
+}
+.heart::before { left: -7px; }
+.heart::after { top: -7px; }
+
+.sparkle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #ffffff;
+  border-radius: 50%;
+  animation: twinkle var(--tw) ease-in-out infinite;
+  opacity: 0.6;
+}
+
+.content-layer {
+  position: relative;
+  z-index: 1;
+}
+
+.intro-art {
+  width: min(94vw, 980px);
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+.intro-art img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 1s ease, transform 1s ease;
+  pointer-events: none;
+}
+
+.screen.active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.memory-wrap {
+  width: min(84vw, 980px);
+  aspect-ratio: 16 / 9;
+  border-radius: 24px;
+  padding: 12px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+  backdrop-filter: blur(10px);
+}
+
+.memory-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0b0b0f;
+}
+
+.memory-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.memory-img.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.memory-meta {
+  position: absolute;
+  inset: auto 16px 16px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #d1d5db;
+}
+
+.memory-bar {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.memory-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ff6b8a, #ffd1dc);
+  transition: width 3s linear;
+}
+
+.final-card {
+  width: min(86vw, 900px);
+  border-radius: 28px;
+  padding: 28px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: radial-gradient(1200px 600px at 20% 0%, rgba(255,255,255,0.06), transparent 60%),
+              linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+  box-shadow: 0 40px 120px rgba(0,0,0,0.45);
+}
+
+.final-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.final-tile {
+  border-radius: 18px;
+  padding: 16px;
+  min-height: 120px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+}
+
+.rose {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffb3c1 0%, #ff5a7a 45%, #c9184a 100%);
+  box-shadow: 0 0 12px rgba(255, 90, 122, 0.5);
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.balloon {
+  position: absolute;
+  width: 28px;
+  height: 38px;
+  border-radius: 50% 50% 45% 45%;
+  background: linear-gradient(180deg, #ff7aa2, #ff3f6c);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+  animation: floatSlow 7s ease-in-out infinite;
+}
+
+.balloon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  width: 1px;
+  height: 18px;
+  background: rgba(255,255,255,0.5);
+}
+
+.surprise-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: #f8d7e4;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  animation: pulseGlow 2.4s ease-in-out infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 90, 122, 0); }
+  50% { transform: scale(1.04); box-shadow: 0 0 18px rgba(255, 90, 122, 0.25); }
+}
+
+.end-title {
+  animation: titleDrift 5s ease-in-out infinite;
+}
+
+.secret-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 3, 8, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.secret-modal.active {
+  display: flex;
+}
+
+.secret-card {
+  width: min(92vw, 420px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+  padding: 22px;
+}
+
+.secret-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 18px;
+  letter-spacing: 0.2em;
+  padding: 12px 14px;
+  outline: none;
+}
+
+.secret-input:focus {
+  border-color: rgba(255, 122, 162, 0.75);
+  box-shadow: 0 0 0 3px rgba(255, 122, 162, 0.2);
+}
+
+.secret-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.secret-btn {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+}
+
+.secret-btn.primary {
+  background: linear-gradient(90deg, #ff6b8a, #ff9eb3);
+  border-color: transparent;
+  color: #1b0a10;
+  font-weight: 600;
+}
+
+.secret-error {
+  min-height: 18px;
+  margin-top: 10px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: #fecdd3;
+}
+
+@keyframes titleDrift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes pop {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+}
+
+.pop-heart {
+  position: fixed;
+  left: var(--x);
+  top: var(--y);
+  width: 16px;
+  height: 16px;
+  background: #ff5a7a;
+  transform: translate(-50%, -50%) rotate(45deg);
+  animation: pop 900ms ease-out forwards;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 0 6px rgba(255, 90, 122, 0.6));
+}
+
+.pop-heart::before,
+.pop-heart::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: #ff5a7a;
+  border-radius: 50%;
+}
+.pop-heart::before { left: -8px; }
+.pop-heart::after { top: -8px; }
+
+@media (max-width: 768px) {
+  .final-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .memory-wrap { width: 92vw; aspect-ratio: 4 / 5; padding: 10px; border-radius: 20px; }
+  .memory-frame { border-radius: 14px; }
+  .memory-meta { inset: auto 12px 12px 12px; font-size: 10px; letter-spacing: 0.16em; }
+  .final-card { width: 92vw; padding: 20px; border-radius: 22px; }
+  .final-tile { min-height: 96px; }
+  .end-title { font-size: 2.4rem; }
+  .surprise-pill { font-size: 11px; letter-spacing: 0.16em; }
+}
+</style>
+</head>
+
+<body class="bg-neutral-950 text-white font-sans overflow-hidden">
+
+<div id="bgLayer" class="bg-layer" aria-hidden="true"></div>
+<div id="sparkleLayer" class="bg-layer" aria-hidden="true"></div>
+<audio id="bgMusic" loop preload="metadata" playsinline>
+  <source src="music/song.mp3" type="audio/mpeg">
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3?filename=romantic-love-112199.mp3" type="audio/mpeg">
+  <source src="https://upload.wikimedia.org/wikipedia/commons/2/2c/Dvo%C5%99%C3%A1k_-_Romantic_Pieces_-_I.ogg" type="audio/mpeg">
+</audio>
+
+<!-- Start Cover -->
+<section class="screen h-screen items-center justify-center content-layer active">
+  <div class="intro-art fade-up">
+    <img src="images/image.png" alt="Valentine's Day cover">
+  </div>
+</section>
+
+<!-- Screen 1 -->
+<section class="screen h-screen items-center justify-center content-layer">
+  <div class="text-center fade-up">
+    <h1 class="font-serif text-6xl md:text-7xl mb-6">You.</h1>
+    <p class="text-neutral-400 text-lg">Everything starts here.</p>
+  </div>
+</section>
+
+<!-- Screen 2 -->
+<section class="screen h-screen items-center justify-center content-layer">
+  <p class="max-w-xl text-center text-xl leading-relaxed text-neutral-200 fade-up">
+    I didn't plan this.
+    <br><br>
+    You arrived quietly,
+    and nothing stayed the same.
+  </p>
+</section>
+
+<!-- Screen 3: Moment -->
+<section class="screen h-screen items-center justify-center content-layer">
+  <div class="text-center fade-up px-6">
+    <p class="text-xs uppercase tracking-[0.35em] text-neutral-500">A moment</p>
+    <h2 class="mt-4 font-serif text-4xl md:text-5xl">Right here</h2>
+    <p class="mt-4 text-neutral-300 text-lg leading-relaxed">
+      Everything slows down when you appear.
+    </p>
+    <div class="mt-8 mx-auto h-1 w-16 rounded-full bg-gradient-to-r from-rose-400 to-pink-200"></div>
+  </div>
+</section>
+
+<!-- Screen 4: Memories -->
+<section id="memoryScreen" class="screen h-screen items-center justify-center content-layer">
+  <div class="text-center fade-up">
+    <p class="text-xs uppercase tracking-[0.35em] text-neutral-500 mb-4">Memories</p>
+    <div class="memory-wrap mx-auto">
+      <div class="memory-frame">
+        <img id="memoryImg" class="memory-img" alt="Memory photo">
+        <div class="memory-meta">
+          <span>Moments</span>
+          <span id="memoryCounter">01 / 10</span>
+        </div>
+        <div class="memory-bar">
+          <div id="memoryBarFill" class="memory-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Screen 5: Note -->
+<section class="screen h-screen items-center justify-center content-layer">
+  <div class="final-card">
+    <div class="fade-up flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <div class="md:max-w-xl">
+        <p class="text-xs uppercase tracking-[0.35em] text-neutral-500">Always</p>
+        <h3 class="mt-3 font-serif text-4xl md:text-5xl">A quiet kind of forever</h3>
+        <p class="mt-4 text-neutral-300 leading-relaxed">
+          No grand noise. Just a steady light that keeps finding you.
+        </p>
+      </div>
+      <div class="final-grid md:w-[360px]">
+        <div class="final-tile">
+          <p class="text-xs uppercase tracking-[0.25em] text-neutral-500">01</p>
+          <p class="mt-2 text-neutral-200">Soft days</p>
+        </div>
+        <div class="final-tile">
+          <p class="text-xs uppercase tracking-[0.25em] text-neutral-500">02</p>
+          <p class="mt-2 text-neutral-200">Warm nights</p>
+        </div>
+        <div class="final-tile">
+          <p class="text-xs uppercase tracking-[0.25em] text-neutral-500">03</p>
+          <p class="mt-2 text-neutral-200">Small promises</p>
+        </div>
+        <div class="final-tile">
+          <p class="text-xs uppercase tracking-[0.25em] text-neutral-500">04</p>
+          <p class="mt-2 text-neutral-200">Big heart</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Screen 6: The End -->
+<section id="screenEnd" class="screen h-screen items-center justify-center content-layer">
+  <div class="text-center fade-up relative w-[min(86vw,900px)]">
+    <div class="rose" style="top:-20px; left:12%;"></div>
+    <div class="rose" style="bottom:-10px; right:18%;"></div>
+    <div class="balloon" style="top:-30px; right:8%;"></div>
+    <div class="balloon" style="bottom:-40px; left:8%;"></div>
+    <h2 class="end-title font-serif text-5xl md:text-6xl mb-4">Happy Valentine’s Day</h2>
+    <p class="text-neutral-300 text-lg">Always, you.</p>
+    <button id="surpriseBtn" class="mt-6 surprise-pill" type="button">Surprise</button>
+  </div>
+</section>
+
+<div id="secretModal" class="secret-modal" aria-hidden="true">
+  <form id="secretForm" class="secret-card" autocomplete="off">
+    <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">Secret Code</p>
+    <h3 class="mt-3 font-serif text-3xl">Unlock surprise</h3>
+    <p class="mt-3 text-sm text-neutral-300">Hint: our special date in DDMM format.</p>
+    <input id="secretInput" class="secret-input mt-4" type="password" inputmode="numeric" maxlength="8" placeholder="Enter code" aria-label="Secret code">
+    <p id="secretError" class="secret-error"></p>
+    <div class="secret-actions">
+      <button id="secretCancel" class="secret-btn" type="button">Cancel</button>
+      <button class="secret-btn primary" type="submit">Unlock</button>
+    </div>
+  </form>
+</div>
+
+<script>
+const bgLayer = document.getElementById('bgLayer');
+const sparkleLayer = document.getElementById('sparkleLayer');
+const memoryImg = document.getElementById('memoryImg');
+const memoryCounter = document.getElementById('memoryCounter');
+const memoryBarFill = document.getElementById('memoryBarFill');
+const surpriseBtn = document.getElementById('surpriseBtn');
+const bgMusic = document.getElementById('bgMusic');
+const secretModal = document.getElementById('secretModal');
+const secretForm = document.getElementById('secretForm');
+const secretInput = document.getElementById('secretInput');
+const secretError = document.getElementById('secretError');
+const secretCancel = document.getElementById('secretCancel');
+const SECRET_CODE = '2.4.2024';
+
+async function tryPlayMusic() {
+  if (!bgMusic) return;
+  bgMusic.muted = false;
+  bgMusic.volume = 1;
+  try {
+    await bgMusic.play();
+  } catch (err) {
+    // Browser blocked autoplay or source failed to load.
+    console.warn('Music play blocked/failed:', err);
+  }
+}
+
+function bindMusicUnlock() {
+  const unlock = () => {
+    tryPlayMusic();
+    document.removeEventListener('pointerdown', unlock);
+    document.removeEventListener('touchstart', unlock);
+    document.removeEventListener('keydown', unlock);
+  };
+  document.addEventListener('pointerdown', unlock, { once: true });
+  document.addEventListener('touchstart', unlock, { once: true });
+  document.addEventListener('keydown', unlock, { once: true });
+}
+
+function spawnHeart() {
+  const heart = document.createElement('div');
+  heart.className = 'heart';
+  const size = 10 + Math.random() * 12;
+  heart.style.width = `${size}px`;
+  heart.style.height = `${size}px`;
+  heart.style.left = `${Math.random() * 100}vw`;
+  heart.style.bottom = `-20px`;
+  heart.style.setProperty('--dur', `${6 + Math.random() * 6}s`);
+  heart.style.opacity = `${0.5 + Math.random() * 0.5}`;
+  bgLayer.appendChild(heart);
+  setTimeout(() => heart.remove(), 13000);
+}
+
+function spawnHeartAt(x, y) {
+  const heart = document.createElement('div');
+  heart.className = 'heart';
+  const size = 10 + Math.random() * 12;
+  heart.style.width = `${size}px`;
+  heart.style.height = `${size}px`;
+  heart.style.left = `${x}px`;
+  heart.style.bottom = `${Math.max(0, window.innerHeight - y)}px`;
+  heart.style.setProperty('--dur', `${4 + Math.random() * 4}s`);
+  heart.style.opacity = `${0.6 + Math.random() * 0.4}`;
+  bgLayer.appendChild(heart);
+  setTimeout(() => heart.remove(), 9000);
+}
+
+function initSparkles(count = 60) {
+  for (let i = 0; i < count; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'sparkle';
+    sp.style.left = `${Math.random() * 100}vw`;
+    sp.style.top = `${Math.random() * 100}vh`;
+    sp.style.setProperty('--tw', `${2 + Math.random() * 4}s`);
+    sp.style.opacity = `${0.2 + Math.random() * 0.7}`;
+    sparkleLayer.appendChild(sp);
+  }
+}
+
+initSparkles();
+setInterval(spawnHeart, 500);
+tryPlayMusic();
+bindMusicUnlock();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') tryPlayMusic();
+});
+
+const memoryImages = Array.from({ length: 10 }, (_, i) => `images/${i + 1}.jpg`);
+
+const screens = Array.from(document.querySelectorAll('.screen'));
+const memoryScreen = document.getElementById('memoryScreen');
+let screenIndex = 0;
+const DEFAULT_SCREEN_MS = 8000;
+const MEMORY_MS = memoryImages.length * 3000 + 500;
+let memoryIndex = 0;
+let memoryTimer = null;
+const memoryScreenIndex = screens.indexOf(memoryScreen);
+
+function showScreen(index) {
+  screens.forEach((s, i) => {
+    if (i === index) s.classList.add('active');
+    else s.classList.remove('active');
+  });
+  if (index === memoryScreenIndex) {
+    startMemory();
+    return;
+  }
+  if (memoryTimer) {
+    clearTimeout(memoryTimer);
+    memoryTimer = null;
+  }
+}
+
+function autoAdvance() {
+  if (screenIndex >= screens.length - 1) return;
+  screenIndex += 1;
+  showScreen(screenIndex);
+  const wait =
+    screenIndex === memoryScreenIndex
+      ? MEMORY_MS
+      : DEFAULT_SCREEN_MS;
+  setTimeout(autoAdvance, wait);
+}
+
+showScreen(0);
+setTimeout(autoAdvance, DEFAULT_SCREEN_MS);
+
+if (memoryImg && memoryImages.length) {
+  memoryImg.src = memoryImages[0];
+}
+
+function showMemory(index) {
+  if (!memoryImages[index]) return;
+  memoryImg.classList.remove('show');
+  memoryBarFill.style.width = '0%';
+  setTimeout(() => {
+    memoryImg.src = memoryImages[index];
+    memoryImg.onload = () => memoryImg.classList.add('show');
+    memoryCounter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(memoryImages.length).padStart(2, '0')}`;
+    requestAnimationFrame(() => {
+      memoryBarFill.style.width = '100%';
+    });
+  }, 300);
+}
+
+function advanceMemory() {
+  if (memoryIndex >= memoryImages.length - 1) return;
+  memoryIndex += 1;
+  showMemory(memoryIndex);
+  memoryTimer = setTimeout(advanceMemory, 3000);
+}
+
+function startMemory() {
+  if (memoryTimer) {
+    clearTimeout(memoryTimer);
+    memoryTimer = null;
+  }
+  memoryIndex = 0;
+  if (memoryCounter) {
+    memoryCounter.textContent = `01 / ${String(memoryImages.length).padStart(2, '0')}`;
+  }
+  showMemory(0);
+  memoryTimer = setTimeout(advanceMemory, 3000);
+}
+
+function burstHearts(count = 18) {
+  for (let i = 0; i < count; i++) {
+    const h = document.createElement('div');
+    h.className = 'pop-heart';
+    const x = 10 + Math.random() * 80;
+    const y = 10 + Math.random() * 80;
+    h.style.setProperty('--x', `${x}vw`);
+    h.style.setProperty('--y', `${y}vh`);
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1000);
+  }
+}
+
+if (surpriseBtn) {
+  surpriseBtn.addEventListener('click', () => {
+    if (!secretModal) return;
+    secretModal.classList.add('active');
+    secretModal.setAttribute('aria-hidden', 'false');
+    if (secretError) secretError.textContent = '';
+    if (secretInput) {
+      secretInput.value = '';
+      setTimeout(() => secretInput.focus(), 50);
+    }
+  });
+}
+
+function closeSecretModal() {
+  if (!secretModal) return;
+  secretModal.classList.remove('active');
+  secretModal.setAttribute('aria-hidden', 'true');
+}
+
+if (secretCancel) {
+  secretCancel.addEventListener('click', closeSecretModal);
+}
+
+if (secretModal) {
+  secretModal.addEventListener('click', (e) => {
+    if (e.target === secretModal) closeSecretModal();
+  });
+}
+
+if (secretForm) {
+  secretForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const entered = secretInput ? secretInput.value.trim() : '';
+    if (entered !== SECRET_CODE) {
+      if (secretError) secretError.textContent = 'Wrong code. Try again.';
+      return;
+    }
+    closeSecretModal();
+    if (surpriseBtn) surpriseBtn.disabled = true;
+    burstHearts(24);
+    setTimeout(() => {
+      burstHearts(24);
+      setTimeout(() => {
+        window.location.href = 'sample.html';
+      }, 900);
+    }, 700);
+  });
+}
+
+document.addEventListener('click', (e) => {
+  const count = 10 + Math.floor(Math.random() * 6);
+  for (let i = 0; i < count; i++) {
+    const jitterX = (Math.random() - 0.5) * 80;
+    const jitterY = (Math.random() - 0.5) * 80;
+    spawnHeartAt(e.clientX + jitterX, e.clientY + jitterY);
+  }
+});
+</script>
+
+</body>
+</html>
